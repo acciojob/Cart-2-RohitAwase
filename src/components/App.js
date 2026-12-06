@@ -1,46 +1,51 @@
-import React from 'react'
-import { createContext, useReducer } from 'react'
-import Cart from './Cart'
+import React from "react";
+import { createContext, useReducer } from "react";
+import Cart from "./Cart";
 
-export const MyContext = createContext()
-const products = [
-  {
-    id: 1,
-    name: "Product 1",
-    price: 10,
-  },
-  {
-    id: 2,
-    name: "Product 2",  
-    price: 20,
-  },
-  {
-    id: 3,
-    name: "Product 3",
-    price: 30,
-  },
-];
-
+export const CartContext = createContext();
 
 const App = () => {
+  const initialCart = [
+  { id: 1, title: "iPhone 15", price: 70000, quantity: 1 },
+  { id: 2, title: "MacBook Air", price: 100000, quantity: 2 },
+  { id: 3, title: "Headphones", price: 2000, quantity: 1 },
+];
 
-  const initialState = []
-  const reducer = (state, action) => {
+  const cartReducer = (state, action) => {
     switch (action.type) {
-      case 'ADD_TO_CART':
-          return [...state, action.payload]        
-      default:
+      case "INCREMENT":
+        return state.map((item) =>
+          item.id === action.payload
+            ? { ...item, quantity: item.quantity + 1 }
+            : item,
+        );
+      case "DECREMENT":
         return state
+          .map((item) =>
+            item.id === action.payload
+              ? { ...item, quantity: item.quantity - 1 }
+              : item,
+          )
+          .filter((item) => item.quantity > 0);
+      case "REMOVE":
+        return state.filter((item) => item.id !== action.payload);
+      case "CLEAR":
+        return [];
+      default:
+        return state;
     }
-  }
-  const { state, dispatch } = useReducer(reducer, initialState)
+  };
+
+  const { cart, dispatch } = useReducer(cartReducer, initialCart);
 
   return (
-    <MyContext.Provider value={{ state, dispatch }}>
-      <Cart products={products} />
-    </MyContext.Provider>
+    <CartContext.Provider value={{ cart, dispatch }}>
+      <div id="main">
+        <Navbar />
+        <Cart />
+      </div>
+    </CartContext.Provider>
   );
-}
+};
 
-export default App
-
+export default App;
